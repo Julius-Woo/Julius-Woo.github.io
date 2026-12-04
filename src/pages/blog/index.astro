@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/profile';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const allTags = Array.from(
+  new Set(posts.flatMap((post) => post.data.tags)),
+).sort((a, b) => a.localeCompare(b));
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function estimateReadingMinutes(body: string | undefined): number {
+  if (!body) return 1;
+  const cjkChars = (body.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const latinWords = body
+    .replace(/[\u4e00-\u9fff]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(latinWords / 220 + cjkChars / 400));
+}
+---
+
+<BaseLayout
+  title={`Blog | ${SITE.title}`}
+  description={`Research notes, reading reflections, and essays by ${SITE.author}.`}
+  currentPath="blog"
+>
+  <header>
+    <p class="hero-eyebrow">Notes &amp; Essays</p>
+    <h1>Blog</h1>
+    <p class="research-lead">
+      Research notes, technical essays, and informal thoughts on AI agents,
+      mathematical verification, and alignment. Subscribe via{' '}
+      <a href="/rss.xml">RSS</a>.
+    </p>
+  </header>
+
+  {
+    allTags.length > 0 && (
+      <div class="blog-filter-bar" data-tag-filter role="group" aria-label="Filter posts by tag">
+        <button
+          type="button"
+          class="tag-pill is-active"
+          data-tag="all"
+          aria-pressed="true"
+        >
+          All ({posts.length})
+        </button>
+        {allTags.map((tag) => (
+          <button
+            type="button"
+            class="tag-pill"
+            data-tag={tag}
+            aria-pressed="false"
+          >
+            {tag}
+          </button>
+        ))}
+        <span class="visually-hidden" role="status" data-filter-status />
+      </div>
+    )
+  }
+
+  {
+    posts.length > 0 ? (
+      <ul class="post-list" role="list">
+        {posts.map((post) => {
+          const minutes = estimateReadingMinutes(post.body);
+          return (
+            <li data-post-tags={post.data.tags.join(',')}>
+              <article class="post-card" lang={post.data.lang}>
+                <div class="post-card-meta">
+                  <time datetime={post.data.date.toISOString()}>
+                    {formatDate(post.data.date)}
+                  </time>
+                  <span>· {minutes} min read</span>
+                </div>
+                <h3>
+                  <a class="card-link" href={`/blog/${post.id}/`}>
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p class="post-card-desc">{post.data.description}</p>
+                {post.data.tags.length > 0 && (
+                  <ul class="tag-list" role="list" aria-label="Post tags">
+                    {post.data.tags.map((tag) => (
+                      <li class="tag-pill">{tag}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p>Notes and essays coming soon.</p>
+    )
+  }
+</BaseLayout>

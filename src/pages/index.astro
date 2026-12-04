@@ -1,0 +1,349 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import FigureLightbox from '../components/FigureLightbox.astro';
+import {
+  EXPERIENCE_ITEMS,
+  HONORS,
+  NEWS_ITEMS,
+  PROFILE_LINKS,
+  RESEARCH_TOPICS,
+  SERVICE,
+  SITE,
+} from '../data/profile';
+import { PUBLICATIONS } from '../data/publications';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+const fullEmail = `${SITE.emailUser}@${SITE.emailDomain}`;
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} currentPath="home">
+  <!-- Hero / Introduction -->
+  <section class="hero">
+    <div class="hero-main">
+      <p class="hero-eyebrow">{SITE.affiliation}</p>
+      <h1 id="intro-heading" class="hero-name">
+        {SITE.title}<span class="name-zh" lang="zh-CN">（{SITE.chineseName}）</span>
+      </h1>
+
+      <div class="hero-bio">
+        <p>
+          I am a Ph.D. student in Computer Science and Technology at the{' '}
+          <a href="https://collegeai.tsinghua.edu.cn/" rel="noopener noreferrer">College of AI</a>,
+          Tsinghua University, advised by{' '}
+          <a href="https://collegeai.tsinghua.edu.cn/rydw/qzpi/dongyinpeng.htm" rel="noopener noreferrer">Prof. Yinpeng Dong</a>.
+        </p>
+        <p>
+          Before that, I received my B.S. in Data Science from Fudan University. From
+          June 2025 to September 2026, I was an intern in the System Research Group at
+          Microsoft Research Asia, working with Xian Zhang and Fan Yang on reasoning
+          agents and mathematical verification.
+        </p>
+      </div>
+
+      <div class="contact-row">
+        <div class="email-bar">
+          <span class="email-text" id="email-address">
+            <svg
+              class="icon-inline"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+            <span>{SITE.emailDisplay}</span>
+          </span>
+
+          <span class="copy-control">
+            <button
+              type="button"
+              class="copy-button"
+              command="--copy"
+              commandfor="email-address"
+              data-copy-value={fullEmail}
+              aria-label="Copy email address"
+            >
+              <svg
+                class="icon-copy"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
+              <svg
+                class="icon-check"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+
+        <ul class="profile-links" role="list" aria-label="Academic profiles">
+          {
+            PROFILE_LINKS.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {link.icon === 'scholar' && (
+                    <svg
+                      class="icon-inline"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M22 9 12 5 2 9l10 4 10-4v6" />
+                      <path d="M6 10.6V16a6 3 0 0 0 12 0v-5.4" />
+                    </svg>
+                  )}
+                  {link.icon === 'github' && (
+                    <svg
+                      class="icon-inline"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+                    </svg>
+                  )}
+                  {link.icon === 'linkedin' && (
+                    <svg
+                      class="icon-inline"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 1 0-4 0" />
+                      <rect x="3" y="3" width="18" height="18" rx="4" />
+                    </svg>
+                  )}
+                  {link.icon === 'rss' && (
+                    <svg
+                      class="icon-inline"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 11a9 9 0 0 1 9 9" />
+                      <path d="M4 4a16 16 0 0 1 16 16" />
+                      <circle cx="5" cy="19" r="1" />
+                    </svg>
+                  )}
+                  <span>{link.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    {
+      SITE.portraitSrc && (
+        <figure class="portrait">
+          <picture>
+            {SITE.portraitWebpSrc && (
+              <source srcset={SITE.portraitWebpSrc} type="image/webp" />
+            )}
+            <img
+              src={SITE.portraitSrc}
+              alt={SITE.portraitAlt}
+              width="600"
+              height="800"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </picture>
+        </figure>
+      )
+    }
+  </section>
+
+  <!-- Research & Selected Publications -->
+  <section class="section-block" id="research">
+    <h2 id="research-heading">Research</h2>
+    <p class="research-lead">
+      I work on <strong>AI agents, verification, and alignment</strong>, with an
+      interest in recursive self-improvement. My recent work explores how agents reason
+      through difficult problems, check their conclusions, and improve over longer
+      research tasks. I am currently interested in automated alignment: using AI agents
+      to develop and evaluate methods for aligning other models.
+    </p>
+
+    <ul class="topic-pills" role="list" aria-label="Research topics">
+      {RESEARCH_TOPICS.map((topic) => <li>{topic}</li>)}
+    </ul>
+
+    <aside class="news-box" aria-labelledby="news-heading">
+      <h3 id="news-heading">Recent updates</h3>
+      <ul class="news-list" role="list">
+        {
+          NEWS_ITEMS.map((item) => (
+            <li>
+              <span class="timeline-date">{item.date}</span>
+              <span>
+                {item.parts.map((part) => {
+                  if (part.type === 'link') {
+                    return <a href={part.href}>{part.label}</a>;
+                  }
+                  if (part.type === 'strong') {
+                    return <strong>{part.value}</strong>;
+                  }
+                  return part.value;
+                })}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+
+    <h3 class="section-subheading" id="publications">Selected publications</h3>
+    <ul class="publications-list" role="list">
+      {
+        PUBLICATIONS.map((paper, index) => (
+          <PublicationCard paper={paper} isLcpCandidate={index === 0 && !SITE.portraitSrc} />
+        ))
+      }
+    </ul>
+    <p class="publications-footnote">
+      † Corresponding author. Figures are from the linked papers; select any figure to
+      inspect in full resolution.
+    </p>
+  </section>
+
+  <!-- Writing / Blog Preview -->
+  <section class="section-block" id="writing">
+    <div class="section-header-row">
+      <h2 id="writing-heading">Writing</h2>
+      <a href="/blog/">All posts &rarr;</a>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <ul class="post-list" role="list">
+          {posts.map((post) => (
+            <li>
+              <article class="post-card">
+                <div class="post-card-meta">
+                  <time datetime={post.data.date.toISOString()}>
+                    {formatDate(post.data.date)}
+                  </time>
+                  {post.data.tags.length > 0 && (
+                    <span>· {post.data.tags.join(', ')}</span>
+                  )}
+                </div>
+                <h3>
+                  <a class="card-link" href={`/blog/${post.id}/`}>
+                    {post.data.title}
+                  </a>
+                </h3>
+                <p class="post-card-desc">{post.data.description}</p>
+              </article>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Notes and essays coming soon.</p>
+      )
+    }
+  </section>
+
+  <!-- Education & Experience (Deferred below the fold) -->
+  <section class="section-block deferred-section" id="background">
+    <h2 id="background-heading">Education &amp; experience</h2>
+    <ul class="experience-list" role="list">
+      {
+        EXPERIENCE_ITEMS.map((item) => (
+          <li>
+            <span class="timeline-date">{item.dates}</span>
+            <div>
+              <strong>{item.organization}</strong> · {item.role}
+              {(item.detail || item.advisor) && (
+                <span class="exp-detail">
+                  {item.detail}
+                  {item.detail && item.advisor && ' · '}
+                  {item.advisor && (
+                    <>
+                      {item.advisor.label}:{' '}
+                      <a href={item.advisor.href} rel="noopener noreferrer">
+                        {item.advisor.name}
+                      </a>
+                    </>
+                  )}
+                </span>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Selected Honors -->
+  <section class="section-block deferred-section" id="honors">
+    <h2 id="honors-heading">Selected honors</h2>
+    <ul class="honors-list">
+      {HONORS.map((honor) => <li>{honor}</li>)}
+    </ul>
+  </section>
+
+  <!-- Academic Service -->
+  <section class="section-block deferred-section" id="service">
+    <h2 id="service-heading">Service</h2>
+    <p>Conference reviewer: {SERVICE.reviewing}.</p>
+  </section>
+
+  <FigureLightbox />
+</BaseLayout>

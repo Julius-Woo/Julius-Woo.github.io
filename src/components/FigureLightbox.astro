@@ -1,0 +1,34 @@
+<dialog
+  id="figure-lightbox"
+  class="figure-lightbox"
+  closedby="any"
+  aria-labelledby="lightbox-title"
+>
+  <header class="lightbox-header">
+    <h1 id="lightbox-title">Figure preview</h1>
+    <form method="dialog">
+      <button type="submit" class="lightbox-close" autofocus>
+        <svg
+          class="icon-inline"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+        <span>Close</span>
+      </button>
+    </form>
+  </header>
+
+  <div class="lightbox-body">
+    <img id="lightbox-image" src="" alt="" />
+  </div>
+
+  <p class="lightbox-caption" id="lightbox-caption"></p>
+</dialog>

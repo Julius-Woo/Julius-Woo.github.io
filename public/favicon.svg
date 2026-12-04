@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <style>
+    .mark {
+      stroke: #1b2838;
+    }
+    @media (prefers-color-scheme: dark) {
+      .mark {
+        stroke: #f3f1ec;
+      }
+    }
+  </style>
+  <!-- Crisp pixel-aligned borderless JW monogram (no <text>, zero serif blur at 16px/32px) -->
+  <path
+    class="mark"
+    d="M8.5 7V20.5C8.5 23.2 6.8 25 4.4 25C3.1 25 2.2 24.5 1.8 24"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    class="mark"
+    d="M13 7L16.5 24.5L21 12.5L25.5 24.5L29 7"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

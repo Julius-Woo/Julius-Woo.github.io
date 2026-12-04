@@ -1,0 +1,141 @@
+---
+import type { Publication } from '../data/publications';
+
+interface Props {
+  paper: Publication;
+  isLcpCandidate?: boolean;
+}
+
+const { paper, isLcpCandidate = false } = Astro.props;
+const bibtexId = `bibtex-${paper.id}`;
+---
+
+<li class="publication-item" id={paper.id}>
+  <article class="publication-card">
+    <button
+      type="button"
+      class:list={['paper-figure-trigger', { 'is-tall': paper.figure.tall }]}
+      data-lightbox-trigger
+      data-lightbox-src={paper.figure.src}
+      data-lightbox-alt={paper.figure.alt}
+      data-lightbox-title={paper.title}
+      data-lightbox-caption={paper.figure.caption}
+      aria-label={`Enlarge figure for ${paper.title}`}
+    >
+      <img
+        src={paper.figure.src}
+        alt={paper.figure.alt}
+        width={paper.figure.width}
+        height={paper.figure.height}
+        fetchpriority={isLcpCandidate ? 'high' : undefined}
+        loading={isLcpCandidate ? undefined : 'lazy'}
+        decoding="async"
+      />
+      <span class="zoom-hint" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m21 21-4.3-4.3" />
+          <path d="M11 8v6" />
+          <path d="M8 11h6" />
+        </svg>
+      </span>
+    </button>
+
+    <div class="paper-content">
+      <h4>
+        <a href={paper.primaryUrl} rel="noopener noreferrer">{paper.title}</a>
+      </h4>
+
+      <p class="paper-authors">
+        {
+          paper.authorNote ? (
+            <>
+              Argus Team (including <strong>Jiaao Wu</strong>)
+            </>
+          ) : (
+            paper.authors.map((author, index) => (
+              <>
+                {index > 0 && ', '}
+                {author.isSelf ? <strong>{author.name}</strong> : author.name}
+                {author.isCorresponding && <sup>†</sup>}
+              </>
+            ))
+          )
+        }
+      </p>
+
+      <div class="paper-meta">
+        <span class="paper-venue">
+          <em>{paper.venue}</em>, {paper.year}
+        </span>
+        {paper.highlight && <span class="badge-spotlight">{paper.highlight}</span>}
+      </div>
+
+      <p class="paper-links">
+        {
+          paper.links.map((link) => (
+            <a href={link.href} rel="noopener noreferrer">
+              {link.label}
+            </a>
+          ))
+        }
+      </p>
+
+      <p class="paper-summary">{paper.summary}</p>
+    </div>
+
+    <details class="citation">
+      <summary>BibTeX</summary>
+      <div class="bibtex-wrap copyable">
+        <span class="copy-control">
+          <button
+            type="button"
+            class="copy-button"
+            command="--copy"
+            commandfor={bibtexId}
+            aria-label={`Copy BibTeX for ${paper.title}`}
+          >
+            <svg
+              class="icon-copy"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <svg
+              class="icon-check"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </button>
+          <span class="copy-tip" role="status"></span>
+        </span>
+        <pre
+          role="region"
+          aria-label={`BibTeX citation for ${paper.title}`}
+          tabindex="0"
+        ><code id={bibtexId}>{paper.bibtex}</code></pre>
+      </div>
+    </details>
+  </article>
+</li>

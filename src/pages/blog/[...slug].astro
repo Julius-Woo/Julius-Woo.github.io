@@ -1,0 +1,117 @@
+---
+import { getCollection, render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function estimateReadingMinutes(body: string | undefined): number {
+  if (!body) return 1;
+  const cjkChars = (body.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const latinWords = body
+    .replace(/[\u4e00-\u9fff]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(latinWords / 220 + cjkChars / 400));
+}
+
+const minutes = estimateReadingMinutes(post.body);
+---
+
+<BaseLayout
+  title={`${post.data.title} | ${SITE.title}`}
+  description={post.data.description}
+  lang={post.data.lang}
+  currentPath="blog"
+  showReadingProgress={true}
+>
+  <article class="article-shell">
+    <nav class="article-breadcrumb" aria-label="Breadcrumb">
+      <a href="/blog/">&larr; All posts</a>
+    </nav>
+
+    <header class="article-header">
+      <div class="article-meta">
+        <time datetime={post.data.date.toISOString()}>
+          {formatDate(post.data.date)}
+        </time>
+        {
+          post.data.updated && (
+            <span>
+              · Updated{' '}
+              <time datetime={post.data.updated.toISOString()}>
+                {formatDate(post.data.updated)}
+              </time>
+            </span>
+          )
+        }
+        <span>· {minutes} min read</span>
+      </div>
+
+      <h1>{post.data.title}</h1>
+      <p class="article-subtitle">{post.data.description}</p>
+
+      {
+        post.data.tags.length > 0 && (
+          <ul class="tag-list" role="list" aria-label="Tags">
+            {post.data.tags.map((tag) => (
+              <li class="tag-pill">{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-footer">
+      <div>
+        {
+          olderPost && (
+            <a href={`/blog/${olderPost.id}/`}>
+              &larr; {olderPost.data.title}
+            </a>
+          )
+        }
+      </div>
+      <div>
+        {
+          newerPost && (
+            <a href={`/blog/${newerPost.id}/`}>
+              {newerPost.data.title} &rarr;
+            </a>
+          )
+        }
+      </div>
+    </footer>
+  </article>
+</BaseLayout>

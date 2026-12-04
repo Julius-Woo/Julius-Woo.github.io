@@ -1,0 +1,267 @@
+/* Cross-document MPA view transitions (top-level rule, respects reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 180ms ease-out both vt-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 220ms ease-out both vt-fade-in;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Targeted box-sizing reset — no global `*` reset */
+@layer reset {
+  html,
+  body,
+  main,
+  header,
+  nav,
+  section,
+  article,
+  aside,
+  footer,
+  figure,
+  figcaption,
+  dialog,
+  details,
+  summary,
+  pre,
+  code,
+  blockquote,
+  ul,
+  ol,
+  li,
+  dl,
+  dt,
+  dd,
+  div,
+  p,
+  a,
+  button,
+  span,
+  input,
+  table,
+  thead,
+  tbody,
+  tr,
+  th,
+  td,
+  img,
+  svg {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer base {
+  html {
+    /* Do NOT set root font-size so <meta name="text-scale" content="scale"> honors OS scaling */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Legacy WebKit scrollbar fallback when standard scrollbar-color is unsupported */
+  @supports not (scrollbar-color: auto) {
+    :root::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    :root::-webkit-scrollbar-track {
+      background: var(--color-scrollbar-track);
+    }
+
+    :root::-webkit-scrollbar-thumb {
+      background: var(--color-scrollbar-thumb);
+      border-radius: 5px;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvb;
+    background-color: var(--surface-canvas);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.7;
+    text-align: start;
+    display: flex;
+    flex-direction: column;
+    font-synthesis-weight: none;
+  }
+
+  ::selection {
+    background-color: var(--color-selection-bg);
+    color: var(--color-text);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-text);
+    text-wrap: balance;
+    margin-block-start: 0;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-optical-sizing: auto;
+    font-size-adjust: from-font;
+    font-size: var(--text-display);
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+    margin-block-end: 0.75rem;
+  }
+
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 560;
+    font-optical-sizing: auto;
+    font-size-adjust: from-font;
+    font-size: var(--text-2xl);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin-block-end: 1rem;
+  }
+
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    margin-block-end: 0.35rem;
+  }
+
+  p,
+  blockquote,
+  li {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    margin-block: 0 0.85rem;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-decoration-thickness: 0.075em;
+    text-underline-offset: 0.22em;
+    transition: color var(--duration-fast) ease, text-decoration-color var(--duration-fast) ease;
+
+    &:hover {
+      color: var(--color-accent-hover);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  /* Shiki dual-theme syntax highlighting synchronized with light/dark + manual override */
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-light);
+    background-color: var(--shiki-light-bg);
+
+    @media (prefers-color-scheme: dark) {
+      color: var(--shiki-dark);
+      background-color: var(--shiki-dark-bg);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      color: light-dark(var(--shiki-light), var(--shiki-dark));
+      background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
+    }
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      color: #000;
+      font-size: 11pt;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+  }
+}
+
+@layer utilities {
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 1000;
+    padding: 0.6rem 1rem;
+    background-color: var(--surface-elevated);
+    color: var(--color-text);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

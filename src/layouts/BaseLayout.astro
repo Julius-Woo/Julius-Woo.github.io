@@ -1,0 +1,87 @@
+---
+import '@fontsource-variable/source-serif-4';
+import '../styles/layers.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE } from '../data/profile';
+import { CSP_META_CONTENT, THEME_INIT_SCRIPT } from '../utils/csp';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: string;
+  currentPath?: 'home' | 'blog';
+  showReadingProgress?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  lang = 'en',
+  currentPath = 'home',
+  showReadingProgress = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!DOCTYPE html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="text-scale" content="scale" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline set:html={THEME_INIT_SCRIPT} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content={CSP_META_CONTENT} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.title} — Blog RSS`}
+      href="/rss.xml"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
+    <title>{title}</title>
+  </head>
+  <body id="top">
+    <a class="skip-link visually-hidden" href="#main-content">Skip to main content</a>
+    <div class="scroll-sentinel" aria-hidden="true"></div>
+    {showReadingProgress && <div class="reading-progress" aria-hidden="true" />}
+
+    <SiteHeader currentPath={currentPath} />
+
+    <main class="site-main" id="main-content" tabindex="-1">
+      <div class="site-shell">
+        <slot />
+      </div>
+    </main>
+
+    <SiteFooter />
+
+    <a class="back-to-top" href="#top" aria-label="Back to top">
+      <svg
+        class="icon-inline"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 19V5" />
+        <path d="M5 12l7-7 7 7" />
+      </svg>
+      <span>Top</span>
+    </a>
+
+    <script type="module" src="/scripts/site.js"></script>
+  </body>
+</html>
